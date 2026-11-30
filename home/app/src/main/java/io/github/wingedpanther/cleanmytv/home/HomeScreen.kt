@@ -1620,7 +1620,15 @@ private fun WatchRow(home: Home, ui: Ui, w: Dp, rowSpec: BringIntoViewSpec, pad:
     val newest = home.watch.firstOrNull()?.key
     LaunchedEffect(newest) { if (!inside) state.scrollToItem(0) }
     CompositionLocalProvider(LocalBringIntoViewSpec provides if (ui.cfg.pinFocus) PINNED else rowSpec) {
-        LazyRow(Modifier.onFocusChanged { inside = it.hasFocus }, state = state, horizontalArrangement = Arrangement.spacedBy(GAP), contentPadding = pad) {
+        // Keep Continue watching within the same horizontal safe area as the other sections.
+        // Clip the scrolling row at those margins, rather than allowing previews to slide into
+        // the side rail or the screen edge. Avoid custom focus scroll requests (jitter fix).
+        val bounds = Modifier
+            .padding(start = pad.calculateLeftPadding(LayoutDirection.Ltr), end = pad.calculateRightPadding(LayoutDirection.Ltr))
+            .clipToBounds()
+            .onFocusChanged { inside = it.hasFocus }
+        LazyRow(bounds, state = state, horizontalArrangement = Arrangement.spacedBy(GAP),
+            contentPadding = PaddingValues(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding())) {
             items(home.watch, key = { it.key }) { item -> WatchTile(item, home.app(item.pkg), ui, w) }
         }
     }
