@@ -1645,16 +1645,14 @@ private fun WatchTile(item: WatchItem, app: TvApp?, ui: Ui, w: Dp) {
         if (value == null) value = item.image?.let { WatchNext.picture(ctx, it, px) }
     }
     val go: () -> Unit = { (WatchNext.intent(ctx, item) ?: app?.launch)?.let { open(ctx, item.pkg, it, app?.launch) } }
-    // Focus only brings the picture into view, which can leave the name and episode under the bottom edge
-    // (#147). The whole tile is asked for too, so Down from the dock always shows them.
-    val whole = remember { BringIntoViewRequester() }
-    val scope = rememberCoroutineScope()
-    Column(Modifier.width(w).bringIntoViewRequester(whole)) {
+    // Let LazyRow handle focus visibility. An additional whole-tile bringIntoView request
+    // can compete with the parent LazyColumn and cause oscillating scroll at rest.
+    Column(Modifier.width(w)) {
         Surface(
             onClick = go,
             onLongClick = { ui.onWatchMenu(item) },
             modifier = Modifier.pointer(onLongClick = { ui.onWatchMenu(item) }) { go() }.fillMaxWidth().aspectRatio(16f / 9f)
-                .onFocusChanged { focused = it.isFocused; if (it.isFocused) { app?.let(ui.onFocusApp); scope.launch { whole.bringIntoView() } } }
+                .onFocusChanged { focused = it.isFocused; if (it.isFocused) app?.let(ui.onFocusApp) }
                 .lift(ui, shape, focused),
             shape = ClickableSurfaceDefaults.shape(shape), scale = scale, glow = glow, border = border,
             colors = ClickableSurfaceDefaults.colors(containerColor = TILE, focusedContainerColor = TILE_FOCUSED)
