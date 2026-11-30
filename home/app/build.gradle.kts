@@ -8,12 +8,12 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.thevanesth.cleanmyhi.hisense"
+        applicationId = "io.github.thevanesth.cleanmyhi.splitpreview"
         // Android 9: the Mi Box S and nearly every TV still in use.
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0-hisense"
+        versionCode = 2
+        versionName = "1.0.1-split-preview"
     }
 
     buildTypes {
