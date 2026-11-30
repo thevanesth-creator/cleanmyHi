@@ -1461,9 +1461,10 @@ private fun TileRow(section: String, list: List<TvApp>, ui: Ui, w: Dp, big: Bool
 private fun focusStyle(ui: Ui, shape: Shape, zoom: Float = 1.08f, lifted: Boolean = false, white: Boolean = false) = Triple(
     ClickableSurfaceDefaults.scale(focusedScale = if (ui.cfg.focus == "none" || (lifted && ui.cfg.focus == "lift")) 1f else zoom),
     ClickableSurfaceDefaults.glow(
-        focusedGlow = when (ui.cfg.focus) {
+        // Glass tiles use their existing light border; avoid costly offscreen blur per D-pad move.
+        focusedGlow = if (ui.cfg.iconStyle == "mono") Glow.None else when (ui.cfg.focus) {
             "glow" -> Glow(if (white) Color.White else ui.accent, 16.dp)
-            "lift" -> Glow(ui.accent.copy(alpha = 0.35f), 16.dp) // a faint halo; the shadow does the lifting
+            "lift" -> Glow(ui.accent.copy(alpha = 0.35f), 16.dp)
             else -> Glow.None
         }
     ),
