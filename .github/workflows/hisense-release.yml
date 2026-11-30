@@ -1,4 +1,4 @@
-name: CleanMyTV Hisense Release
+name: CleanMyTV Hisense Split Bounds 1.0.3
 # Split scroll stability check: reuse signing key to preserve installed app data.
 on:
   workflow_dispatch:
