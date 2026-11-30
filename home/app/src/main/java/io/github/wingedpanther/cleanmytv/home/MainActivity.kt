@@ -37,7 +37,10 @@ class MainActivity : ComponentActivity() {
     private val open = androidx.compose.runtime.mutableStateOf<String?>(null)
 
     private val packages = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { appsVersion.intValue++ }
+        override fun onReceive(c: Context, i: Intent) {
+            i.data?.schemeSpecificPart?.let(::evictCachedApp)
+            appsVersion.intValue++
+        }
     }
 
     /** Guest mode ends when the TV sleeps. The key service does the same, for when Home isn't running. */
@@ -130,6 +133,15 @@ class MainActivity : ComponentActivity() {
 }
 
 /** TV apps (with their banners), then phone apps that only have an icon. [glyphs]: also each app's logo, for the icon styles. */
+private val appArtworkCache = android.util.LruCache<String, TvApp>(24)
+private fun evictCachedApp(pkg: String) {
+    synchronized(appArtworkCache) {
+        appArtworkCache.remove("$pkg:normal")
+        appArtworkCache.remove("$pkg:glyphs")
+    }
+}
+
+/** Reuses previously decoded banners while bounding memory to 24 apps. */
 fun loadApps(ctx: Context, glyphs: Boolean): List<TvApp> {
     val pm = ctx.packageManager
     val self = ctx.packageName
@@ -139,6 +151,12 @@ fun loadApps(ctx: Context, glyphs: Boolean): List<TvApp> {
         for (ri in pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0)) {
             val ai = ri.activityInfo
             if (ai.packageName == self || !seen.add(ai.packageName)) continue
+            val cacheKey = ai.packageName + if (glyphs) ":glyphs" else ":normal"
+            val cached = synchronized(appArtworkCache) { appArtworkCache.get(cacheKey) }
+            if (cached != null && cached.launch.component?.className == ai.name) {
+                out += cached
+                continue
+            }
             val banner: Drawable? = if (isTv) ai.loadBanner(pm) ?: ai.applicationInfo.loadBanner(pm) else null
             val art = runCatching {
                 (banner ?: ai.loadIcon(pm)).toBitmap(if (banner != null) 320 else 128, if (banner != null) 180 else 128)
@@ -149,7 +167,9 @@ fun loadApps(ctx: Context, glyphs: Boolean): List<TvApp> {
             val colour = tileTint(art)
             val glyph = if (glyphs) IconArt.glyph(ctx, ai.packageName, ai.loadIcon(pm)) else null
             val installed = runCatching { pm.getPackageInfo(ai.packageName, 0).firstInstallTime }.getOrDefault(0L)
-            out += TvApp(ai.packageName, ri.loadLabel(pm).toString(), art.asImageBitmap(), banner != null, launch, if (banner == null) colour else null, colour, glyph, installed)
+            val app = TvApp(ai.packageName, ri.loadLabel(pm).toString(), art.asImageBitmap(), banner != null, launch, if (banner == null) colour else null, colour, glyph, installed)
+            synchronized(appArtworkCache) { appArtworkCache.put(cacheKey, app) }
+            out += app
         }
     }
     if (ConfigStore.config.value.inputTiles) out += InputTiles.apps(ctx)
