@@ -1,8 +1,6 @@
 name: Liquid Glass TV APK
 
 on:
-  push:
-    branches: [liquid-glass-prototype]
   workflow_dispatch:
 
 permissions:
