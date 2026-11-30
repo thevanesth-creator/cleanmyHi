@@ -2,7 +2,7 @@ name: CleanMyTV Hisense Release
 on:
   workflow_dispatch:
   push:
-    branches: [cleanmytv-hisense-optimized]
+    branches: [split-compact-clock-test]
     paths:
       - '.github/workflows/hisense-release.yml'
 
@@ -27,14 +27,19 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android SDK
         run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
-      - name: Compile optimized original CleanMyTV
+      - name: Compile Split preview with reproducible signing
         working-directory: home
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleRelease
+          test -f ../resources/signing/cleanmytv.jks
+          ./gradlew --no-daemon :app:assembleRelease \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/resources/signing/cleanmytv.jks" \
+            -Pandroid.injected.signing.store.password=cleanyourtv \
+            -Pandroid.injected.signing.key.alias=cleanyourtv \
+            -Pandroid.injected.signing.key.password=cleanyourtv
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CleanMyTV-Hisense-Release
+          name: CleanMyTV-Hisense-Split-Preview
           path: home/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
