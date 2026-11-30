@@ -1,6 +1,10 @@
 name: CleanMyTV Hisense Release
 on:
   workflow_dispatch:
+  push:
+    branches: [cleanmytv-hisense-optimized]
+    paths:
+      - '.github/workflows/hisense-release.yml'
 
 permissions:
   contents: read
