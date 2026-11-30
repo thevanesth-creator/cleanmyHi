@@ -1,4 +1,5 @@
 name: CleanMyTV Hisense Release
+# Split scroll stability check: reuse signing key to preserve installed app data.
 on:
   workflow_dispatch:
   push:
