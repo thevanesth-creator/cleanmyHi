@@ -37,7 +37,10 @@ class MainActivity : ComponentActivity() {
     private val open = androidx.compose.runtime.mutableStateOf<String?>(null)
 
     private val packages = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { appsVersion.intValue++ }
+        override fun onReceive(c: Context, i: Intent) {
+            i.data?.schemeSpecificPart?.let(IconArt::invalidate)
+            appsVersion.intValue++
+        }
     }
 
     /** Guest mode ends when the TV sleeps. The key service does the same, for when Home isn't running. */
