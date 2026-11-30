@@ -8,12 +8,12 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.wingedpanther.cleanmytv.home"
+        applicationId = "io.github.thevanesth.cleanmyhi.hisense"
         // Android 9: the Mi Box S and nearly every TV still in use.
         minSdk = 26
         targetSdk = 36
-        versionCode = 89
-        versionName = "1.13.51"
+        versionCode = 1
+        versionName = "1.0.0-hisense"
     }
 
     buildTypes {
