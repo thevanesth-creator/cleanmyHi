@@ -129,7 +129,7 @@ data class HomeConfig(
     val idleMinutes: Int = 0,
     val idleStyle: String = "corner", // corner, center, photos: what the idle screen shows
     val font: String = "default", // default, condensed, serif, casual: Home's text (the clock keeps its own)
-    val bingDaily: Boolean = false, // Bing's picture of the day becomes the wallpaper each day
+    val bingDaily: Boolean = true, // Bing's picture of the day becomes the wallpaper each day
     val bingCaption: Boolean = true, // where Bing's picture was taken, small in a bottom corner of Home
     val themeMemory: Boolean = true, // each theme keeps the look changes made while it's on
     val updateCheck: Boolean = true, // look for a newer Home on the release page once a day
@@ -525,6 +525,14 @@ object ConfigStore {
         if (!f.exists()) return
         runCatching {
             val saved = JSONObject(f.readText())
+            // One-time opt-in migration for existing CleanMyTV Liquid Glass test installs.
+            // After the first migration the owner may still change the setting normally.
+            val pref = ctx.getSharedPreferences("liquid_glass", Context.MODE_PRIVATE)
+            if (!pref.getBoolean("bing_default_applied", false)) {
+                saved.put("bing_daily", true)
+                pref.edit().putBoolean("bing_default_applied", true).apply()
+                file(ctx).writeText(saved.toString(2))
+            }
             _config.value = HomeConfig.fromJson(saved)
             HomeColours.follow(_config.value.background)
             val known = saved.optJSONArray("sections_known")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() }
