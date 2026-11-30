@@ -554,7 +554,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     // The Bing caption, while the picture it belongs to is the one on screen.
     val shownCaption = caption?.takeIf { cfg.bingCaption && !fireWall && wallpaper != null }
     val ui = Ui(cfg, accent, first, movingKey ?: home.first, onFolder = { openFolder = it }, track = track, weather = weather, memory = memory,
-        onFocusApp = { a -> focusColour = a.colour?.let { Color(it) } },
+        onFocusApp = { a -> if (cfg.followColour) focusColour = a.colour?.let { Color(it) } },
         motion = motion, onAppMenu = { s, a -> if (!guest) { menuFor = s to a; if (tip) tip = false; Hints.done(ctx) } },
         onWatchMenu = { if (!guest) watchMenu = it }, movingKey = movingKey,
         captioned = shownCaption != null, screenTime = screenTime, screenTimeSeen = screenSeen && wantScreen)
@@ -1570,16 +1570,22 @@ private fun Tile(section: String, app: TvApp, ui: Ui, size: Modifier, big: Boole
             onLongClick = { ui.onAppMenu(section, app) },
             modifier = Modifier.pointer(onLongClick = { ui.onAppMenu(section, app) }) { launch(ctx, app) }.then(ui.focusFor(section, app)).fillMaxWidth(if (!wide && inSlot) 0.72f else 1f).aspectRatio(if (wide) 16f / 9f else 1f)
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) ui.onFocusApp(app) }
-                .lift(ui, shape, focused),
+                .then(if (ui.cfg.iconStyle == "mono" && ui.cfg.focus == "lift") Modifier.graphicsLayer {
+                    // Cheap D-pad focus: no per-tile spring, shadow or 3D transform.
+                    val zoom = if (focused) 1.035f else 1f
+                    scaleX = zoom
+                    scaleY = zoom
+                } else Modifier.lift(ui, shape, focused)),
             shape = ClickableSurfaceDefaults.shape(shape), scale = scale, glow = glow, border = border,
-            colors = ClickableSurfaceDefaults.colors(containerColor = if (banner) TILE else Color.Transparent, focusedContainerColor = if (banner) TILE_FOCUSED else if (inverted) Color.White else if (solid) Color(ui.cfg.background) else Color.Transparent)
+            colors = ClickableSurfaceDefaults.colors(containerColor = if (banner) TILE else Color.Transparent, focusedContainerColor = if (banner) TILE_FOCUSED else if (ui.cfg.iconStyle == "mono") Color.Transparent else if (inverted) Color.White else if (solid) Color(ui.cfg.background) else Color.Transparent)
         ) {
             when {
                 !banner -> IconTile(app, ui, inverted = inverted && focused)
                 app.banner -> Image(app.art, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else -> GeneratedTile(app, big, named = !ui.cfg.showNames)
             }
-            LiftLight(ui, focused)
+            // Avoid the 650 ms moving highlight sweep for monochrome glass icons.
+            if (ui.cfg.iconStyle != "mono") LiftLight(ui, focused)
             if (ui.movingKey == "$section:${app.pkg}") Box(Modifier.fillMaxSize().border(3.dp, ui.accent, shape))
             if (Lock.isLocked(ui.cfg, app.pkg)) LockBadge(Modifier.align(if (ui.shape == "round") Alignment.BottomCenter else Alignment.TopEnd))
             if (ui.cfg.newAppsTo.isNotEmpty() && NewApps.isNew(app.installed, System.currentTimeMillis())) NewBadge(Modifier.align(if (ui.shape == "round") Alignment.TopCenter else Alignment.TopStart))
