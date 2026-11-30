@@ -76,7 +76,7 @@
     </queries>
 
     <application
-        android:label="CleanMyTV Home"
+        android:label="CleanMyTV Hisense"
         android:banner="@drawable/banner"
         android:icon="@drawable/banner"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
@@ -208,7 +208,7 @@
              user may call it; ConfigProvider checks the caller. -->
         <provider
             android:name=".ConfigProvider"
-            android:authorities="io.github.wingedpanther.cleanmytv.home.config"
+            android:authorities="io.github.thevanesth.cleanmyhi.hisense.config"
             android:exported="true" />
     </application>
 </manifest>
