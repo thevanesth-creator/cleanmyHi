@@ -1,4 +1,4 @@
-name: Liquid Glass TV APK
+name: Liquid Glass TV Release
 
 on:
   workflow_dispatch:
@@ -28,15 +28,15 @@ jobs:
       - name: Install Android 37 SDK
         run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
 
-      - name: Build independent debug APK
+      - name: Build optimized release APK
         working-directory: home
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
+          ./gradlew --no-daemon :app:assembleRelease
 
       - name: Upload Liquid Glass TV APK
         uses: actions/upload-artifact@v4
         with:
-          name: LiquidGlassTV-debug-apk
-          path: home/app/build/outputs/apk/debug/app-debug.apk
+          name: LiquidGlassTV-release-apk
+          path: home/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
