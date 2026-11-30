@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "io.github.wingedpanther.cleanmytv.home"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.github.thevanesth.cleanmyhi.liquidglass"
