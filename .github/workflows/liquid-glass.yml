@@ -2,6 +2,10 @@ name: Liquid Glass TV Release
 
 on:
   workflow_dispatch:
+  push:
+    branches: [liquid-glass-prototype]
+    paths:
+      - '.github/workflows/liquid-glass.yml'
 
 permissions:
   contents: read
