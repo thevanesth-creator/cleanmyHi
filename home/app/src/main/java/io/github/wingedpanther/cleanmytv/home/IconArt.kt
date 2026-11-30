@@ -7,6 +7,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
+import android.util.LruCache
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -32,6 +33,24 @@ class Glyph(val art: ImageBitmap, val plate: Int?, val drawn: Boolean, val pictu
 object IconArt {
     private const val SIZE = 128
     private var drawn: Map<String, Pair<String, Int>>? = null
+    // Keep up to 64 extracted marks in memory. Focus movement reuses the same ImageBitmap,
+    // instead of re-running SVG parsing and bitmap extraction.
+    private val glyphCache = LruCache<String, Glyph>(64)
+
+    @Synchronized
+    fun invalidate(pkg: String) { glyphCache.remove(pkg) }
+
+    @Synchronized
+    fun glyph(ctx: Context, pkg: String, icon: Drawable): Glyph? {
+        glyphCache.get(pkg)?.let { return it }
+        val result = runCatching {
+            drawnSet(ctx)[pkg]?.let { (path, hex) -> fromPath(path, hex) }
+                ?: (icon as? AdaptiveIconDrawable)?.let { fromAdaptive(it) }
+                ?: fromFlat(icon.toBitmap(SIZE, SIZE))
+        }.getOrNull()
+        if (result != null) glyphCache.put(pkg, result)
+        return result
+    }
 
     private fun drawnSet(ctx: Context): Map<String, Pair<String, Int>> = drawn ?: runCatching {
         val o = JSONObject(ctx.assets.open("drawn_icons.json").bufferedReader().use { it.readText() })
@@ -40,12 +59,6 @@ object IconArt {
             e.getString("path") to (0xFF000000.toInt() or e.getString("hex").removePrefix("#").toInt(16))
         }
     }.getOrDefault(emptyMap()).also { drawn = it }
-
-    fun glyph(ctx: Context, pkg: String, icon: Drawable): Glyph? = runCatching {
-        drawnSet(ctx)[pkg]?.let { (path, hex) -> fromPath(path, hex) }
-            ?: (icon as? AdaptiveIconDrawable)?.let { fromAdaptive(it) }
-            ?: fromFlat(icon.toBitmap(SIZE, SIZE))
-    }.getOrNull()
 
     private fun fromPath(data: String, hex: Int): Glyph? {
         val path = PathParser.createPathFromPathData(data)
