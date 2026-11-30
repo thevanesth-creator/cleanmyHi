@@ -915,9 +915,10 @@ private fun SplitLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
     val cfg = ui.cfg
     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(scrim(cfg, 0.7f), Color.Transparent), endX = 900f)))
     Row(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth(0.32f).fillMaxHeight().padding(start = SAFE_X, top = SAFE_Y + 24.dp, bottom = SAFE_Y + 48.dp)) {
-            // 46 sp keeps "12:51 PM" on one line in the left third; 12-hour time is the widest.
-            Clock(cfg, 46.sp, 15.sp, Alignment.Start)
+        Column(Modifier.fillMaxWidth(0.272f).fillMaxHeight().padding(start = SAFE_X, top = SAFE_Y + 24.dp, bottom = SAFE_Y + 48.dp)) {
+            // Compact Split: the rail is 15% narrower (32% -> 27.2%).
+            // A 36 sp clock fits longer 12-hour labels in the reduced space.
+            Clock(cfg, 36.sp, 15.sp, Alignment.Start)
             WeatherLine(ui, 15.sp, Modifier.padding(top = 6.dp))
             // 13 sp keeps four hours inside the left third.
             HourLine(ui, 13.sp, Modifier.padding(top = 8.dp))
