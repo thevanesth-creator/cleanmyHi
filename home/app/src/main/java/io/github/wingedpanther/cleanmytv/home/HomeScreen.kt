@@ -1727,11 +1727,19 @@ private fun IconTile(app: TvApp, ui: Ui, inverted: Boolean = false) {
     val ink = lerp(accent, Color.White, 0.35f)
     val back: Brush; val filter: ColorFilter?; val letterInk: Color
     when (ui.cfg.iconStyle) {
-        "mono" -> if (inverted) {
-            back = SolidColor(Color.White); filter = ColorFilter.tint(Color.Black); letterInk = Color.Black
-        } else {
-            val glass = ui.cfg.tileGlass / 100f
-            back = Brush.linearGradient(listOf(Color.White.copy(alpha = glass * 1.3f), Color.White.copy(alpha = glass * 0.7f))); filter = ColorFilter.tint(ink); letterInk = ink
+        "mono" -> {
+            // Liquid Glass applies ONLY to the original CleanMyTV application icon tiles.
+            // Leave layout, dock, recommendations, app ordering and all other Home features intact.
+            val glass = (ui.cfg.tileGlass.coerceIn(0, 100) / 100f).coerceAtLeast(0.20f)
+            back = Brush.linearGradient(
+                listOf(
+                    Color.White.copy(alpha = (glass + 0.12f).coerceAtMost(0.55f)),
+                    Color(0xFFDCEAF5).copy(alpha = glass * 0.70f),
+                    Color(0xFF8C9CAF).copy(alpha = glass * 0.40f)
+                )
+            )
+            filter = ColorFilter.tint(Color(0xFFF4F8FF))
+            letterInk = Color(0xFFF4F8FF)
         }
         "duo" -> {
             back = Brush.linearGradient(listOf(lerp(ground, accent, 0.3f), lerp(ground, Color.Black, 0.2f)))
