@@ -89,7 +89,7 @@ data class HomeConfig(
     val glassBackdrop: String = "slate", // Glass over its own slate, or over the owner's wallpaper ("wallpaper")
     val glassHeadline: Boolean = true, // Glass shows the focused app's name big; a continue-watching headline shows either way
     // Icons: "banner" is the app's own TV banner; the rest redraw every app's logo the same way
-    val iconStyle: String = "banner", // banner, colour, mono, duo
+    val iconStyle: String = "mono", // banner, colour, mono, duo
     val tileShape: String = "wide", // wide, square, squircle, round; banner tiles are always wide
     val tileGlass: Int = 10, // Mono: percent of white in the glass behind each logo
     val dockGlass: Int = 0, // Shelf: percent of white in a frosted pane behind the dock; 0 is none (#151)
