@@ -1514,7 +1514,7 @@ private fun Modifier.lift(ui: Ui, shape: Shape, focused: Boolean): Modifier {
             if (leanX.value) rotationY = lean.value else rotationX = lean.value
             cameraDistance = 12f * density
         }
-        .shadow(if (focused) 12.dp else 0.dp, shape, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
+        .shadow(if (focused) 6.dp else 0.dp, shape, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
 }
 
 /** Over a lifted tile: one sweep of light when focus lands, and a slight dim on the tiles around it. */
@@ -1524,7 +1524,7 @@ private fun LiftLight(ui: Ui, focused: Boolean) {
     val p = remember { Animatable(0f) }
     LaunchedEffect(focused) {
         p.snapTo(0f)
-        if (focused && ui.motion) { delay(80); p.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
+        if (focused && ui.motion) { p.animateTo(1f, tween(190, easing = FastOutSlowInEasing)) }
     }
     if (!focused) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
     else if (p.value in 0.001f..0.999f) Box(
